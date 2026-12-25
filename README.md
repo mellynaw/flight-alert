@@ -4,6 +4,8 @@ Você escolhe a rota, o período e quanto aceita pagar. Quando a passagem cai pa
 
 ## Demonstração
 
+**No ar:** https://flight-alert-three.vercel.app
+
 A página `/demo` funciona sem login, sem banco e sem chave nenhuma. Os preços são inventados; a escolha das datas e a decisão de avisar são as mesmas funções que o robô usa.
 
 ```bash
