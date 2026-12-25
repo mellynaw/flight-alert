@@ -12,9 +12,9 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  ACTIVE: "bg-green-100 text-green-700",
+  ACTIVE: "bg-folha text-azul",
   PAUSED: "bg-yellow-100 text-yellow-700",
-  EXPIRED: "bg-gray-100 text-gray-500",
+  EXPIRED: "bg-folha text-tinta",
 };
 
 export default async function RoutesPage() {
@@ -40,7 +40,7 @@ export default async function RoutesPage() {
         {!limitReached && (
           <Link
             href="/routes/new"
-            className="bg-blue-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-700"
+            className="bg-azul text-white text-sm font-semibold px-4 py-2 rounded-sm hover:bg-tinta"
           >
             + Nova rota
           </Link>
@@ -48,24 +48,24 @@ export default async function RoutesPage() {
       </div>
 
       {limitReached && (
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+        <div className="bg-amber-50 border border-amber-200 rounded-sm p-4 mb-6">
           <p className="text-sm font-medium text-amber-800">
             Limite do plano gratuito atingido ({limit} rotas)
           </p>
-          <p className="text-xs text-amber-700 mt-1">
+          <p className="text-sm text-amber-700 mt-1">
             Para monitorar mais rotas, entre em contato para fazer upgrade.
           </p>
         </div>
       )}
 
       {routes.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">
+        <div className="text-center py-16 text-tinta">
           <div className="text-5xl mb-4">🛫</div>
           <p className="font-medium">Nenhuma rota monitorada</p>
           <p className="text-sm mt-1">Crie sua primeira rota para começar a receber alertas</p>
           <Link
             href="/routes/new"
-            className="inline-block mt-4 bg-blue-600 text-white text-sm font-semibold px-6 py-2 rounded-lg hover:bg-blue-700"
+            className="inline-block mt-4 bg-azul text-white text-sm font-semibold px-6 py-2 rounded-sm hover:bg-tinta"
           >
             Criar rota
           </Link>
@@ -74,26 +74,26 @@ export default async function RoutesPage() {
         <ul className="space-y-3">
           {routes.map((route) => (
             <li key={route.id}>
-              <Link href={`/routes/${route.id}`} className="block bg-white rounded-xl border border-gray-200 p-4 hover:border-blue-300 transition-colors">
+              <Link href={`/routes/${route.id}`} className="block bg-folha rounded-sm border border-tinta/40 p-4 hover:border-tinta transition-colors">
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-semibold text-base">
                     {route.originCode} → {route.destinationCode}
                   </span>
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${STATUS_COLOR[route.status]}`}>
+                  <span className={`text-sm font-medium px-2 py-0.5 rounded-sm ${STATUS_COLOR[route.status]}`}>
                     {STATUS_LABEL[route.status]}
                   </span>
                 </div>
-                <div className="text-sm text-gray-500 space-y-0.5">
+                <div className="text-sm text-tinta space-y-0.5">
                   <p>
                     {route.tripType === "ROUND_TRIP" ? "Ida e volta" : "Somente ida"} ·{" "}
-                    Limite: <span className="font-medium text-gray-700">R$ {Number(route.priceThreshold).toLocaleString("pt-BR")}</span>
+                    Limite: <span className="font-medium text-tinta">R$ {Number(route.priceThreshold).toLocaleString("pt-BR")}</span>
                   </p>
                   <p>
                     {formatDay(route.outboundFrom)} –{" "}
                     {formatDay(route.outboundTo)}
                   </p>
                   {route.alerts[0] && (
-                    <p className="text-green-600 text-xs font-medium">
+                    <p className="text-azul text-sm font-medium">
                       Último alerta: R$ {Number(route.alerts[0].priceFound).toLocaleString("pt-BR")}
                     </p>
                   )}

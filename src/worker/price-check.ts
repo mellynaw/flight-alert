@@ -1,12 +1,10 @@
 import type { Route, User } from "@prisma/client";
 import { prisma } from "@/lib/db/client";
-import { addDays, formatDay, today } from "@/lib/dates";
+import { ALERT_QUIET_DAYS, alertMessage, decideAlert } from "@/lib/alerts";
+import { addDays, today } from "@/lib/dates";
 import { searchFlights, type FlightResult } from "@/lib/flights/client";
 import { sampleDates, sampleRoundTripPairs } from "@/lib/flights/sampler";
 import { sendWhatsAppMessage } from "@/lib/whatsapp/client";
-
-/** Dentro deste prazo, só um preço menor que o já avisado gera nova mensagem. */
-export const ALERT_QUIET_DAYS = 3;
 
 type RouteWithUser = Route & { user: User };
 
@@ -35,32 +33,12 @@ function datesToSearch(
   );
 }
 
-async function alreadyNotified(routeId: string, price: number, now: Date): Promise<boolean> {
-  const previous = await prisma.alert.findFirst({
-    where: {
-      routeId,
-      deliveryStatus: "SENT",
-      sentAt: { gte: addDays(now, -ALERT_QUIET_DAYS) },
-      priceFound: { lte: price },
-    },
-    select: { id: true },
+async function lowestRecentAlert(routeId: string, now: Date): Promise<number | null> {
+  const { _min } = await prisma.alert.aggregate({
+    where: { routeId, deliveryStatus: "SENT", sentAt: { gte: addDays(now, -ALERT_QUIET_DAYS) } },
+    _min: { priceFound: true },
   });
-  return previous !== null;
-}
-
-function alertMessage(route: Route, flight: FlightResult): string {
-  const price = flight.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  return [
-    "🛫 *Passagem encontrada!*",
-    "",
-    `📍 ${route.originCode} → ${route.destinationCode}`,
-    `✈️ ${flight.airline}`,
-    `📅 Ida: ${formatDay(flight.departureDate)}`,
-    ...(flight.returnDate ? [`↩️ Volta: ${formatDay(flight.returnDate)}`] : []),
-    `💰 *${price}*`,
-    "",
-    `🔗 ${flight.bookingLink}`,
-  ].join("\n");
+  return _min.priceFound === null ? null : Number(_min.priceFound);
 }
 
 export async function checkRoute(route: RouteWithUser, now: Date = new Date()): Promise<void> {
@@ -85,8 +63,8 @@ export async function checkRoute(route: RouteWithUser, now: Date = new Date()): 
     data: { routeId: route.id, lowestPrice: best.price },
   });
 
-  if (best.price > Number(route.priceThreshold)) return;
-  if (await alreadyNotified(route.id, best.price, now)) return;
+  const lowestRecent = await lowestRecentAlert(route.id, now);
+  if (decideAlert(best.price, Number(route.priceThreshold), lowestRecent) !== "notify") return;
 
   let deliveryStatus: "SENT" | "FAILED" = "SENT";
   try {

@@ -2,6 +2,15 @@
 
 Você escolhe a rota, o período e quanto aceita pagar. Quando a passagem cai para esse preço, chega um WhatsApp com o link.
 
+## Demonstração
+
+A página `/demo` funciona sem login, sem banco e sem chave nenhuma. Os preços são inventados; a escolha das datas e a decisão de avisar são as mesmas funções que o robô usa.
+
+```bash
+npm install
+npm run dev    # http://localhost:3000/demo
+```
+
 ## Como funciona
 
 ```text
@@ -75,6 +84,6 @@ O teste de integração sobe um PostgreSQL embutido, aplica as migrações e per
 
 _Atualizado em 2026-12-25_
 
-- **Pronto:** login, rotas, alertas, histórico, exclusão de conta e robô de preços.
-- **Limites conhecidos:** a busca exige o código do aeroporto (GRU, LIS); os preços são guardados, mas ainda não há tela com o histórico deles; o upgrade de plano é manual.
-- **Próximos passos:** modo demonstração com dados fictícios, gráfico de preços e busca por cidade.
+- **Pronto:** demonstração, login, rotas, alertas, gráfico de preços, exclusão de conta e robô.
+- **Limites conhecidos:** a busca exige o código do aeroporto (GRU, LIS); o upgrade de plano é manual.
+- **Próximos passos:** busca por cidade.

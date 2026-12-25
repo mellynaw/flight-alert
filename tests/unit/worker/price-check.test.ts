@@ -9,13 +9,13 @@ jest.mock("@/lib/db/client", () => ({
   prisma: {
     route: { update: jest.fn() },
     priceCheck: { create: jest.fn().mockResolvedValue({ id: "pc" }) },
-    alert: { findFirst: jest.fn(), create: jest.fn() },
+    alert: { aggregate: jest.fn(), create: jest.fn() },
   },
 }));
 
 const search = searchFlights as jest.Mock;
 const send = sendWhatsAppMessage as jest.Mock;
-const previousAlert = prisma.alert.findFirst as jest.Mock;
+const previousAlert = prisma.alert.aggregate as jest.Mock;
 const now = new Date("2026-07-05T15:00:00Z");
 const route = {
   id: "r", tripType: "ONE_WAY", originCode: "GRU", destinationCode: "REC",
@@ -32,7 +32,7 @@ const priceOf = (price: number) =>
 beforeEach(() => {
   jest.clearAllMocks();
   send.mockResolvedValue(undefined);
-  previousAlert.mockResolvedValue(null);
+  previousAlert.mockResolvedValue({ _min: { priceFound: null } });
   jest.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -59,11 +59,11 @@ it("não avisa acima do limite, mas guarda o preço", async () => {
 
 it("não repete um preço já avisado nos últimos dias", async () => {
   priceOf(700);
-  previousAlert.mockResolvedValue({ id: "a" });
+  previousAlert.mockResolvedValue({ _min: { priceFound: 700 } });
   await checkRoute(route, now);
   expect(send).not.toHaveBeenCalled();
   expect(previousAlert.mock.calls[0][0].where).toEqual({
-    routeId: "r", deliveryStatus: "SENT", priceFound: { lte: 700 },
+    routeId: "r", deliveryStatus: "SENT",
     sentAt: { gte: new Date("2026-07-02T15:00:00Z") },
   });
 });

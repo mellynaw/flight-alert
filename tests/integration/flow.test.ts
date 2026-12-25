@@ -101,6 +101,11 @@ it("login, rota, alerta e isolamento entre contas", async () => {
   expect(await prisma.priceCheck.count({ where: { routeId: id } })).toBe(3);
   expect((await prisma.route.findUnique({ where: { id } }))?.checkCount).toBe(3);
 
+  // O histórico mostra os três preços e quais viraram aviso
+  const detail = await (await routeById.GET(new Request("http://localhost"), params(id))).json();
+  expect(detail.priceHistory.map((p: { price: number }) => p.price)).toEqual([500, 500, 450]);
+  expect(detail.priceHistory.map((p: { alerted: boolean }) => p.alerted)).toEqual([true, false, true]);
+
   // Ana vê os alertas dela; Bia não vê nem altera, mesmo sabendo o código da rota
   const byRoute = () => new Request(`http://localhost/api/alerts?routeId=${id}`);
   expect((await (await alerts.GET(byRoute())).json()).pagination.total).toBe(2);

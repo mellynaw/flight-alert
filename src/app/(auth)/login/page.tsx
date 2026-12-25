@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { PaperPlane } from "@/components/PaperPlane";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -43,9 +45,9 @@ export default function LoginPage() {
     <main className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div className="text-4xl mb-2">✈️</div>
+          <PaperPlane className="mx-auto mb-4 w-32 -rotate-6" />
           <h1 className="text-2xl font-bold">Flight Alert</h1>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-tinta text-sm mt-1">
             Alertas de passagens aéreas via WhatsApp
           </p>
         </div>
@@ -62,9 +64,9 @@ export default function LoginPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-tinta/40 rounded-sm px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-azul"
             />
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="text-sm text-tinta mt-1">
               Formato internacional: +55 + DDD + número
             </p>
           </div>
@@ -74,11 +76,11 @@ export default function LoginPage() {
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600"
+              className="mt-1 h-4 w-4 rounded border-tinta/40 text-azul"
             />
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-tinta">
               Concordo com a{" "}
-              <a href="/privacidade" className="text-blue-600 underline">
+              <a href="/privacidade" className="text-azul underline">
                 Política de Privacidade
               </a>{" "}
               e autorizo o envio de mensagens via WhatsApp
@@ -86,17 +88,20 @@ export default function LoginPage() {
           </label>
 
           {error && (
-            <p className="text-sm text-red-600 bg-red-50 rounded-lg px-4 py-2">{error}</p>
+            <p className="text-sm text-red-700 bg-red-50 rounded-sm px-4 py-2">{error}</p>
           )}
 
           <button
             type="submit"
             disabled={loading || !phone || !consent}
-            className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-700 transition-colors"
+            className="w-full bg-azul text-white font-semibold py-3 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-tinta transition-colors"
           >
             {loading ? "Enviando…" : "Receber código"}
           </button>
         </form>
+        <p className="mt-6 text-center">
+          <Link href="/demo" className="font-bold underline underline-offset-4">Ver a demonstração, sem cadastro</Link>
+        </p>
       </div>
     </main>
   );

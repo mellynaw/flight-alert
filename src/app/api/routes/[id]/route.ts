@@ -17,11 +17,19 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const route = await requireRoute(user.id, id);
   if (!route) return apiError("Rota não encontrada", 404);
 
-  const recentAlerts = await prisma.alert.findMany({
-    where: { routeId: id },
-    orderBy: { sentAt: "desc" },
-    take: 5,
-  });
+  const [recentAlerts, priceChecks] = await Promise.all([
+    prisma.alert.findMany({
+      where: { routeId: id },
+      orderBy: { sentAt: "desc" },
+      take: 5,
+    }),
+    prisma.priceCheck.findMany({
+      where: { routeId: id },
+      orderBy: { checkedAt: "desc" },
+      take: 80, // dez dias, no ritmo padrão de 3 em 3 horas
+      include: { alerts: { where: { deliveryStatus: "SENT" }, select: { id: true } } },
+    }),
+  ]);
 
   return NextResponse.json({
     route: {
@@ -37,6 +45,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       status: route.status,
       createdAt: route.createdAt.toISOString(),
     },
+    priceHistory: priceChecks.reverse().map((c) => ({
+      at: c.checkedAt.toISOString(),
+      price: Number(c.lowestPrice),
+      alerted: c.alerts.length > 0,
+    })),
     recentAlerts: recentAlerts.map((a) => ({
       id: a.id,
       priceFound: Number(a.priceFound),

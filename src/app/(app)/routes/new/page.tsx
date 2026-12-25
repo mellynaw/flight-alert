@@ -61,19 +61,19 @@ export default function NewRoutePage() {
     }
   }
 
-  const inputClass = "w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 uppercase placeholder:normal-case";
+  const inputClass = "w-full border border-tinta/40 rounded-sm px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-azul uppercase placeholder:normal-case";
 
   return (
     <div className="px-4 py-6">
       <div className="flex items-center gap-3 mb-6">
-        <Link href="/routes" className="text-gray-400 hover:text-gray-600 text-xl">←</Link>
+        <Link href="/routes" className="text-tinta hover:text-tinta text-xl">←</Link>
         <h1 className="text-xl font-bold">Nova Rota</h1>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label className="block text-sm font-medium mb-2">Tipo de viagem</label>
-          <div className="flex rounded-lg border border-gray-300 overflow-hidden">
+          <div className="flex rounded-sm border border-tinta/40 overflow-hidden">
             {(["ONE_WAY", "ROUND_TRIP"] as const).map((type) => (
               <button
                 key={type}
@@ -81,8 +81,8 @@ export default function NewRoutePage() {
                 onClick={() => set("tripType", type)}
                 className={`flex-1 py-2.5 text-sm font-medium transition-colors ${
                   form.tripType === type
-                    ? "bg-blue-600 text-white"
-                    : "bg-white text-gray-600 hover:bg-gray-50"
+                    ? "bg-azul text-white"
+                    : "bg-folha text-tinta hover:bg-mesa"
                 }`}
               >
                 {type === "ONE_WAY" ? "Somente ida" : "Ida e volta"}
@@ -128,7 +128,7 @@ export default function NewRoutePage() {
             value={form.priceThreshold}
             onChange={(e) => set("priceThreshold", e.target.value)}
             required
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-tinta/40 rounded-sm px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-azul"
           />
         </div>
 
@@ -136,12 +136,12 @@ export default function NewRoutePage() {
           <label className="block text-sm font-medium mb-2">Período de ida</label>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-gray-500">De</label>
-              <input type="date" value={form.outboundFrom} onChange={(e) => set("outboundFrom", e.target.value)} required className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <label className="text-sm text-tinta">De</label>
+              <input type="date" value={form.outboundFrom} onChange={(e) => set("outboundFrom", e.target.value)} required className="w-full border border-tinta/40 rounded-sm px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-azul" />
             </div>
             <div>
-              <label className="text-xs text-gray-500">Até</label>
-              <input type="date" value={form.outboundTo} onChange={(e) => set("outboundTo", e.target.value)} required className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <label className="text-sm text-tinta">Até</label>
+              <input type="date" value={form.outboundTo} onChange={(e) => set("outboundTo", e.target.value)} required className="w-full border border-tinta/40 rounded-sm px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-azul" />
             </div>
           </div>
         </div>
@@ -151,25 +151,25 @@ export default function NewRoutePage() {
             <label className="block text-sm font-medium mb-2">Período de volta</label>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-gray-500">De</label>
-                <input type="date" value={form.returnFrom} onChange={(e) => set("returnFrom", e.target.value)} required className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <label className="text-sm text-tinta">De</label>
+                <input type="date" value={form.returnFrom} onChange={(e) => set("returnFrom", e.target.value)} required className="w-full border border-tinta/40 rounded-sm px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-azul" />
               </div>
               <div>
-                <label className="text-xs text-gray-500">Até</label>
-                <input type="date" value={form.returnTo} onChange={(e) => set("returnTo", e.target.value)} required className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <label className="text-sm text-tinta">Até</label>
+                <input type="date" value={form.returnTo} onChange={(e) => set("returnTo", e.target.value)} required className="w-full border border-tinta/40 rounded-sm px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-azul" />
               </div>
             </div>
           </div>
         )}
 
         {error && (
-          <p className="text-sm text-red-600 bg-red-50 rounded-lg px-4 py-2">{error}</p>
+          <p className="text-sm text-red-700 bg-red-50 rounded-sm px-4 py-2">{error}</p>
         )}
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg disabled:opacity-50 hover:bg-blue-700 transition-colors"
+          className="w-full bg-azul text-white font-semibold py-3 rounded-sm disabled:opacity-50 hover:bg-tinta transition-colors"
         >
           {loading ? "Criando…" : "Criar rota"}
         </button>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
+import { PriceChart, type PricePoint } from "@/components/PriceChart";
 import { formatDay } from "@/lib/dates";
 
 interface Route {
@@ -20,6 +21,7 @@ export default function RouteDetailPage() {
   const router = useRouter();
   const [route, setRoute] = useState<Route | null>(null);
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [priceHistory, setPriceHistory] = useState<PricePoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savingDates, setSavingDates] = useState(false);
@@ -40,6 +42,7 @@ export default function RouteDetailPage() {
         if (!d) return;
         setRoute(d.route);
         setAlerts(d.recentAlerts);
+        setPriceHistory(d.priceHistory);
         setThreshold(String(d.route.priceThreshold));
         setOutboundFrom(d.route.outboundFrom);
         setOutboundTo(d.route.outboundTo);
@@ -105,94 +108,99 @@ export default function RouteDetailPage() {
     router.push("/routes");
   }
 
-  if (loading) return <div className="px-4 py-6 text-center text-gray-400">Carregando…</div>;
-  if (!route) return <div className="px-4 py-6 text-center text-red-500">Rota não encontrada</div>;
+  if (loading) return <div className="px-4 py-6 text-center text-tinta">Carregando…</div>;
+  if (!route) return <div className="px-4 py-6 text-center text-red-700">Rota não encontrada</div>;
 
   const isExpired = route.status === "EXPIRED";
-  const dateInputClass = "flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50";
+  const dateInputClass = "min-w-0 flex-1 border border-tinta/40 rounded-sm px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-azul disabled:opacity-60";
 
   return (
     <div className="px-4 py-6 space-y-6">
       <div className="flex items-center gap-3">
-        <Link href="/routes" className="text-gray-400 text-xl">←</Link>
+        <Link href="/routes" className="text-tinta text-xl">←</Link>
         <h1 className="text-xl font-bold">{route.originCode} → {route.destinationCode}</h1>
       </div>
 
-      <div className="bg-white rounded-xl border p-4 space-y-3">
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Preço máximo</h2>
+      <div className="bg-folha rounded-sm border p-4">
+        <h2 className="mb-3 text-sm font-semibold text-tinta">Preços encontrados</h2>
+        <PriceChart points={priceHistory} limit={route.priceThreshold} />
+      </div>
+
+      <div className="bg-folha rounded-sm border p-4 space-y-3">
+        <h2 className="text-sm font-semibold text-tinta">Preço máximo</h2>
         <div className="flex gap-2">
-          <input type="number" value={threshold} onChange={(e) => setThreshold(e.target.value)} disabled={isExpired} className="flex-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50" />
-          <button onClick={handleUpdateThreshold} disabled={saving || isExpired} className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg disabled:opacity-50 hover:bg-blue-700">
+          <input type="number" value={threshold} onChange={(e) => setThreshold(e.target.value)} disabled={isExpired} className="flex-1 border rounded-sm px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-azul disabled:opacity-60" />
+          <button onClick={handleUpdateThreshold} disabled={saving || isExpired} className="px-4 py-2 bg-azul text-white text-sm rounded-sm disabled:opacity-50 hover:bg-tinta">
             {saving ? "…" : "Salvar"}
           </button>
         </div>
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-700">{error}</p>}
       </div>
 
-      <div className="bg-white rounded-xl border p-4 space-y-3">
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Datas</h2>
+      <div className="bg-folha rounded-sm border p-4 space-y-3">
+        <h2 className="text-sm font-semibold text-tinta">Datas</h2>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Período de ida</label>
-          <div className="flex gap-2">
+          <label className="block text-sm text-tinta mb-1">Período de ida</label>
+          <div className="flex flex-col gap-2 min-[400px]:flex-row">
             <input type="date" value={outboundFrom} onChange={(e) => setOutboundFrom(e.target.value)} disabled={isExpired} className={dateInputClass} />
             <input type="date" value={outboundTo} onChange={(e) => setOutboundTo(e.target.value)} disabled={isExpired} className={dateInputClass} />
           </div>
         </div>
         {route.tripType === "ROUND_TRIP" && (
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Período de volta</label>
-            <div className="flex gap-2">
+            <label className="block text-sm text-tinta mb-1">Período de volta</label>
+            <div className="flex flex-col gap-2 min-[400px]:flex-row">
               <input type="date" value={returnFrom} onChange={(e) => setReturnFrom(e.target.value)} disabled={isExpired} className={dateInputClass} />
               <input type="date" value={returnTo} onChange={(e) => setReturnTo(e.target.value)} disabled={isExpired} className={dateInputClass} />
             </div>
           </div>
         )}
-        {dateError && <p className="text-xs text-red-600">{dateError}</p>}
-        <button onClick={handleUpdateDates} disabled={savingDates || isExpired} className="w-full px-4 py-2 bg-blue-600 text-white text-sm rounded-lg disabled:opacity-50 hover:bg-blue-700">
+        {dateError && <p className="text-sm text-red-700">{dateError}</p>}
+        <button onClick={handleUpdateDates} disabled={savingDates || isExpired} className="w-full px-4 py-2 bg-azul text-white text-sm rounded-sm disabled:opacity-50 hover:bg-tinta">
           {savingDates ? "…" : "Salvar"}
         </button>
       </div>
 
-      <div className="bg-white rounded-xl border p-4">
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Ações</h2>
+      <div className="bg-folha rounded-sm border p-4">
+        <h2 className="text-sm font-semibold text-tinta mb-3">Ações</h2>
         <div className="flex gap-2">
           {!isExpired && (
-            <button onClick={handleToggleStatus} className="flex-1 border rounded-lg py-2 text-sm font-medium hover:bg-gray-50">
+            <button onClick={handleToggleStatus} className="flex-1 border rounded-sm py-2 text-sm font-medium hover:bg-mesa">
               {route.status === "ACTIVE" ? "⏸ Pausar" : "▶ Retomar"}
             </button>
           )}
-          <button onClick={() => setConfirmDelete(true)} className="flex-1 border border-red-200 text-red-600 rounded-lg py-2 text-sm font-medium hover:bg-red-50">
+          <button onClick={() => setConfirmDelete(true)} className="flex-1 border border-red-200 text-red-700 rounded-sm py-2 text-sm font-medium hover:bg-red-50">
             🗑 Excluir
           </button>
         </div>
       </div>
 
       {confirmDelete && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 space-y-3">
+        <div className="bg-red-50 border border-red-200 rounded-sm p-4 space-y-3">
           <p className="text-sm font-medium text-red-800">Confirmar exclusão da rota e todo o histórico?</p>
           <div className="flex gap-2">
-            <button onClick={handleDelete} disabled={deleting} className="flex-1 bg-red-600 text-white rounded-lg py-2 text-sm font-medium disabled:opacity-50">
+            <button onClick={handleDelete} disabled={deleting} className="flex-1 bg-red-600 text-white rounded-sm py-2 text-sm font-medium disabled:opacity-50">
               {deleting ? "Excluindo…" : "Sim, excluir"}
             </button>
-            <button onClick={() => setConfirmDelete(false)} className="flex-1 border rounded-lg py-2 text-sm font-medium">Cancelar</button>
+            <button onClick={() => setConfirmDelete(false)} className="flex-1 border rounded-sm py-2 text-sm font-medium">Cancelar</button>
           </div>
         </div>
       )}
 
       <div>
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Alertas recentes</h2>
+        <h2 className="text-sm font-semibold text-tinta mb-3">Alertas recentes</h2>
         {alerts.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-4">Nenhum alerta enviado ainda</p>
+          <p className="text-sm text-tinta text-center py-4">Nenhum alerta enviado ainda</p>
         ) : (
           <ul className="space-y-2">
             {alerts.map((a) => (
-              <li key={a.id} className="bg-white rounded-xl border p-3">
+              <li key={a.id} className="bg-folha rounded-sm border p-3">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="font-semibold text-green-600">R$ {a.priceFound.toLocaleString("pt-BR")}</p>
-                    <p className="text-xs text-gray-500">{a.airline} · {formatDay(a.departureDate)}</p>
+                    <p className="font-semibold text-azul">R$ {a.priceFound.toLocaleString("pt-BR")}</p>
+                    <p className="text-sm text-tinta">{a.airline} · {formatDay(a.departureDate)}</p>
                   </div>
-                  <a href={a.bookingLink} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 underline">Ver passagem</a>
+                  <a href={a.bookingLink} target="_blank" rel="noopener noreferrer" className="text-sm text-azul underline">Ver passagem</a>
                 </div>
               </li>
             ))}

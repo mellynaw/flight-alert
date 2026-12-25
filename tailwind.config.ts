@@ -7,7 +7,17 @@ const config: Config = {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        mesa: "#efc154",
+        tinta: "#381a0d",
+        folha: "#fbf9f5",
+        rosa: "#ffb0bd",
+        azul: "#234a9a",
+      },
+      fontFamily: { sans: ["var(--font-gabarito)", "system-ui", "sans-serif"] },
+      minHeight: { 11: "2.75rem" },
+    },
   },
   plugins: [],
 };

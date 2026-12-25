@@ -1,3 +1,18 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :focus-visible { outline: 3px solid theme("colors.tinta"); outline-offset: 3px; }
+}
+
+@layer components {
+  .paper { @apply p-6 sm:p-8; box-shadow: 0 1px 1px rgb(56 26 13 / 0.18), 0 6px 14px rgb(56 26 13 / 0.16); }
+  .grid-paper {
+    background: linear-gradient(#dbe3f3 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+      linear-gradient(90deg, #dbe3f3 1px, transparent 1px) 0 0 / 1.5rem 1.5rem, theme("colors.folha");
+  }
+  .action {
+    @apply min-h-11 bg-tinta px-5 py-2 font-bold text-folha hover:bg-azul disabled:cursor-default disabled:opacity-50 disabled:hover:bg-tinta;
+  }
+}

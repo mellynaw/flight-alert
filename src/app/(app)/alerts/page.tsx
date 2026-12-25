@@ -43,7 +43,7 @@ export default async function AlertsPage({
       <h1 className="text-xl font-bold mb-6">Histórico de Alertas</h1>
 
       {alerts.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">
+        <div className="text-center py-16 text-tinta">
           <div className="text-5xl mb-4">🔔</div>
           <p className="font-medium">Nenhum alerta enviado ainda</p>
           <p className="text-sm mt-1">
@@ -54,19 +54,19 @@ export default async function AlertsPage({
         <>
           <ul className="space-y-3">
             {alerts.map((a) => (
-              <li key={a.id} className="bg-white rounded-xl border border-gray-200 p-4">
+              <li key={a.id} className="bg-folha rounded-sm border border-tinta/40 p-4">
                 <div className="flex justify-between items-start mb-1">
                   <span className="font-semibold">
                     {a.route.originCode} → {a.route.destinationCode}
                   </span>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-sm text-tinta">
                     {formatMoment(a.sentAt)}
                   </span>
                 </div>
-                <p className="text-green-600 font-bold text-lg">
+                <p className="text-azul font-bold text-lg">
                   R$ {Number(a.priceFound).toLocaleString("pt-BR")}
                 </p>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="text-sm text-tinta mt-0.5">
                   {a.airline} · {formatDay(a.departureDate)}
                   {a.returnDate && ` → ${formatDay(a.returnDate)}`}
                 </p>
@@ -74,7 +74,7 @@ export default async function AlertsPage({
                   href={a.bookingLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block mt-2 text-xs text-blue-600 underline"
+                  className="inline-block mt-2 text-sm text-azul underline"
                 >
                   Ver passagem →
                 </a>
@@ -85,11 +85,11 @@ export default async function AlertsPage({
           {totalPages > 1 && (
             <div className="flex justify-center gap-3 mt-6 text-sm">
               {page > 1 && (
-                <a href={`/alerts?page=${page - 1}`} className="text-blue-600">← Anterior</a>
+                <a href={`/alerts?page=${page - 1}`} className="text-azul">← Anterior</a>
               )}
-              <span className="text-gray-400">{page} / {totalPages}</span>
+              <span className="text-tinta">{page} / {totalPages}</span>
               {page < totalPages && (
-                <a href={`/alerts?page=${page + 1}`} className="text-blue-600">Próximo →</a>
+                <a href={`/alerts?page=${page + 1}`} className="text-azul">Próximo →</a>
               )}
             </div>
           )}
