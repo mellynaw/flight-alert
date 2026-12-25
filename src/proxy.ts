@@ -1,8 +1,19 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { verifySession } from "@/lib/auth/session";
+import { DEMO_ONLY } from "@/lib/demo/mode";
+
+const PRIVATE = /^\/(routes|alerts|account)(\/|$)/;
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (DEMO_ONLY) {
+    return pathname === "/demo"
+      ? NextResponse.next()
+      : NextResponse.redirect(new URL("/demo", request.url));
+  }
+  if (!PRIVATE.test(pathname)) return NextResponse.next();
+
   const token = request.cookies.get("auth_token")?.value;
 
   if (!token) {
@@ -20,5 +31,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/routes/:path*", "/alerts/:path*", "/account/:path*"],
+  // Tudo, menos os arquivos estáticos do Next.
+  matcher: ["/((?!_next/).*)"],
 };

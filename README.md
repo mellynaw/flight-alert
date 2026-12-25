@@ -11,6 +11,8 @@ npm install
 npm run dev    # http://localhost:3000/demo
 ```
 
+Para publicar só a demonstração, faça o build com `NEXT_PUBLIC_DEMO_ONLY=1`: todos os endereços passam a levar a `/demo`, e o login some. O `vercel.json` já faz isso.
+
 ## Como funciona
 
 ```text

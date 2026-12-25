@@ -6,6 +6,7 @@ import { PaperPlane } from "@/components/PaperPlane";
 import { PriceChart } from "@/components/PriceChart";
 import { ALERT_QUIET_DAYS, alertMessage } from "@/lib/alerts";
 import { APP_TIMEZONE, addDays, daysBetween, toDateString } from "@/lib/dates";
+import { DEMO_ONLY, SOURCE_URL } from "@/lib/demo/mode";
 import {
   DESTINATIONS, MAX_ROUNDS, PERIOD_FROM, PERIOD_TO, ROUNDS_PER_DAY, simulate, type Round,
 } from "@/lib/demo/simulation";
@@ -74,7 +75,11 @@ export function DemoDesk() {
     <div className="mx-auto max-w-6xl px-5 pb-20 lg:px-10">
       <nav className="flex flex-wrap items-center justify-between gap-x-6 py-5 font-bold">
         <span>Flight Alert</span>
-        <Link href="/login" className="py-2 underline underline-offset-4">Entrar</Link>
+        {DEMO_ONLY ? (
+          <a href={SOURCE_URL} className="py-2 underline underline-offset-4">Ver o código</a>
+        ) : (
+          <Link href="/login" className="py-2 underline underline-offset-4">Entrar</Link>
+        )}
       </nav>
 
       <main>
