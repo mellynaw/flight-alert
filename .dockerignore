@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.git/
+.specify/
+specs/
+tests/
+*.log
+.env*
+ecosystem.config.js
+coverage/
+.DS_Store
